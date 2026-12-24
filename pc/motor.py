@@ -64,10 +64,14 @@ def extraer_urls(texto):
     return urls
 
 
-def opciones(modo, carpeta, navegador=None, on_progreso=None, on_log=None):
+def opciones(modo, carpeta, navegador=None, on_progreso=None, on_log=None, lista=False):
     class Logger:
         def debug(self, msg):
-            if on_log and not msg.startswith("[debug]") and "[download]" not in msg:
+            if not on_log or msg.startswith("[debug]"):
+                return
+            if "has already been recorded in the archive" in msg:
+                on_log("Ya lo tienes, se omite: " + msg.split("[download]")[-1].split(":")[0].strip())
+            elif "[download]" not in msg:
                 on_log(msg)
 
         def info(self, msg):
@@ -89,44 +93,67 @@ def opciones(modo, carpeta, navegador=None, on_progreso=None, on_log=None):
         if on_log and d.get("status") == "started":
             on_log({"Merger": "Uniendo vídeo y audio…",
                     "FFmpegExtractAudio": "Convirtiendo a MP3…",
-                    "FFmpegVideoRemuxer": "Pasando a MP4…"}.get(d.get("postprocessor"), "Procesando…"))
+                    "FFmpegVideoRemuxer": "Pasando a MP4…",
+                    "EmbedThumbnail": "Añadiendo la portada…",
+                    "FFmpegMetadata": "Añadiendo los metadatos…"}.get(d.get("postprocessor"), "Procesando…"))
 
-    o = {
+    # Las mismas opciones que se usarían en la línea de comandos de yt-dlp
+    args = [
+        "--no-mtime", "--windows-filenames", "--concurrent-fragments", "4",
+        "--retries", "10", "--fragment-retries", "10",
+        # metadatos completos y portada en la máxima calidad dentro del archivo
+        "--embed-metadata", "--embed-thumbnail", "--convert-thumbnails", "jpg",
+        "--replace-in-metadata", "uploader", " - Topic$", "",
+        "--parse-metadata", "%(artist,creator,uploader)s:%(meta_artist)s",
+        # lo ya descargado se apunta aquí y no se vuelve a bajar
+        "--download-archive", str(Path(carpeta) / ".ya_descargados.txt"),
+    ]
+    args.append("--yes-playlist" if lista else "--no-playlist")
+    if lista:  # en listas: álbum = nombre de la lista (si no tiene uno propio) y número de pista
+        args += ["--parse-metadata", "%(album,playlist_title)s:%(meta_album)s",
+                 "--parse-metadata", "%(playlist_index)s:%(meta_track)s"]
+    if modo == "audio":
+        args += ["-f", "ba/b", "-x", "--audio-format", "mp3", "--audio-quality", "0",
+                 "--ppa", "ThumbnailsConvertor+FFmpeg_o:-c:v mjpeg -qmin 1 -qscale:v 1 "
+                          "-vf crop=\"'if(gt(ih,iw),iw,ih)':'if(gt(iw,ih),ih,iw)'\""]
+    elif modo == "compat":
+        args += ["-f", "bv*+ba/b", "-S", "vcodec:h264,res,fps,acodec:aac",
+                 "--merge-output-format", "mp4", "--remux-video", "mp4"]
+    else:  # máxima calidad, siempre en MP4 (sin volver a comprimir)
+        args += ["-f", "bv*+ba/b", "--merge-output-format", "mp4", "--remux-video", "mp4"]
+    if navegador:
+        args += ["--cookies-from-browser", navegador.lower()]
+
+    import yt_dlp
+    o = yt_dlp.parse_options(args).ydl_opts
+    o.update({
         "paths": {"home": str(carpeta)},
-        "outtmpl": {"default": "%(title).150B [%(id)s].%(ext)s"},
-        "windowsfilenames": True,
-        "noplaylist": True,
-        "concurrent_fragment_downloads": 4,
-        "retries": 10,
-        "fragment_retries": 10,
+        "outtmpl": {"default": "%(title).150B.%(ext)s"},
         "noprogress": True,
         "logger": Logger(),
         "progress_hooks": [hook],
         "postprocessor_hooks": [pp_hook],
-    }
-    if modo == "audio":
-        o["format"] = "ba/b"
-        o["postprocessors"] = [{"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": "0"}]
-    elif modo == "compat":
-        o["format"] = "bv*+ba/b"
-        o["format_sort"] = ["vcodec:h264", "res", "fps", "acodec:aac"]
-        o["merge_output_format"] = "mp4"
-        o["postprocessors"] = [{"key": "FFmpegVideoRemuxer", "preferedformat": "mp4"}]
-    else:  # máxima calidad: la mejor imagen y el mejor sonido que ofrezca la web
-        o["format"] = "bv*+ba/b"
-        # lo que no sea MP4 (webm, mkv, mov…) se pasa a MP4 sin volver a comprimir
-        o["merge_output_format"] = "mp4"
-        o["postprocessors"] = [{"key": "FFmpegVideoRemuxer", "preferedformat": "mp4"}]
-    if navegador:
-        o["cookiesfrombrowser"] = (navegador.lower(),)
+    })
     return o
 
 
-def descargar(url, modo, carpeta, navegador=None, on_progreso=None, on_log=None):
+def es_lista(url):
+    """Enlace de una lista de YouTube (o de un vídeo dentro de una lista)."""
+    return ("youtube.com" in url or "youtu.be" in url) and re.search(r"[?&]list=", url) is not None
+
+
+def solo_lista(url):
+    """Enlace que es solo la lista, sin un vídeo concreto."""
+    return es_lista(url) and not re.search(r"[?&]v=|youtu\.be/", url)
+
+
+def descargar(url, modo, carpeta, navegador=None, on_progreso=None, on_log=None, lista=None):
     import yt_dlp  # se importa tarde para usar la versión recién actualizada
 
     Path(carpeta).mkdir(parents=True, exist_ok=True)
-    with yt_dlp.YoutubeDL(opciones(modo, carpeta, navegador, on_progreso, on_log)) as ydl:
+    if lista is None:
+        lista = solo_lista(url)
+    with yt_dlp.YoutubeDL(opciones(modo, carpeta, navegador, on_progreso, on_log, lista)) as ydl:
         info = ydl.extract_info(url, download=True)
         return (info or {}).get("title") or url
 

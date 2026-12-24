@@ -25,7 +25,8 @@ object Storage {
         }
     }
 
-    fun publish(ctx: Context, f: File): String {
+    /** Devuelve la ruta visible y el Uri del archivo ya guardado. */
+    fun publish(ctx: Context, f: File): Pair<String, Uri> {
         val mime = mimeOf(f)
         val video = mime.startsWith("video/")
         val audio = mime.startsWith("audio/")
@@ -56,10 +57,10 @@ object Storage {
         val dest = File(dir, f.name)
         f.copyTo(dest, overwrite = true)
         MediaScannerConnection.scanFile(ctx, arrayOf(dest.absolutePath), arrayOf(mime), null)
-        return dest.absolutePath
+        return dest.absolutePath to Uri.fromFile(dest)
     }
 
-    private fun insert(ctx: Context, collection: Uri, f: File, mime: String, relPath: String): String {
+    private fun insert(ctx: Context, collection: Uri, f: File, mime: String, relPath: String): Pair<String, Uri> {
         val resolver = ctx.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, f.name)
@@ -78,6 +79,6 @@ object Storage {
             resolver.delete(uri, null, null)
             throw e
         }
-        return "$relPath/${f.name}"
+        return "$relPath/${f.name}" to uri
     }
 }

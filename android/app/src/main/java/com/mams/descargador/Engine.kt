@@ -16,6 +16,7 @@ object Engine {
     val busy = MutableStateFlow(false)
     val progress = MutableStateFlow(0f)          // 0..100, -1 = indeterminado
     val status = MutableStateFlow("Preparando el motor…")
+    val current = MutableStateFlow("")                // título de lo que se está bajando
     val log = MutableStateFlow("")
 
     fun log(line: String) {
@@ -35,6 +36,7 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        History.load(this)
         scope.launch {
             try {
                 YoutubeDL.getInstance().init(this@App)

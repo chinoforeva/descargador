@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <cache-path name="updates" path="updates/" />
+    <!-- archivos guardados en Android 8 y 9, para abrirlos desde Recientes -->
+    <external-path name="publico" path="." />
 </paths>

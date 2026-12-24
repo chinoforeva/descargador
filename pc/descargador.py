@@ -42,6 +42,7 @@ class App(ctk.CTk):
         self.cola = queue.Queue()
         self.motor_listo = threading.Event()
         self.ocupado = False
+        self.listas = {}
 
         self.title("Descargador")
         icono = Path(__file__).with_name("descargador.ico")
@@ -190,6 +191,20 @@ class App(ctk.CTk):
             return
         self.guardar()
         clave = next((k for k, v in motor.MODOS.items() if v == self.modo.get()), "max")
+        # Vídeo dentro de una lista: ¿solo ese o la lista entera?
+        from tkinter import messagebox
+        listas = {}
+        for u in urls:
+            if motor.es_lista(u) and not motor.solo_lista(u):
+                listas[u] = messagebox.askyesno("Lista de YouTube",
+                                                "Este vídeo está dentro de una lista.\n\n¿Descargar la lista entera?\n(«No» baja solo este vídeo)")
+            elif motor.solo_lista(u):
+                listas[u] = True
+        if listas and any(listas.values()) and clave != "audio":
+            if messagebox.askyesno("Lista de YouTube", "¿Descargar la lista en MP3?"):
+                clave = "audio"
+                self.modo.set(motor.MODOS["audio"])
+        self.listas = listas
         nav = None if self.navegador.get() == NAVEGADORES[0] else self.navegador.get()
         self.ocupado = True
         self.btn.configure(state="disabled", text="Descargando…")
@@ -222,7 +237,8 @@ class App(ctk.CTk):
                     self.cola.put(("estado", pref + "Descarga completa, procesando…"))
 
             try:
-                titulo = motor.descargar(url, modo, carpeta, nav, prog, lambda m: self.cola.put(("log", m)))
+                titulo = motor.descargar(url, modo, carpeta, nav, prog, lambda m: self.cola.put(("log", m)),
+                                         lista=self.listas.get(url, False))
                 ok += 1
                 self.cola.put(("log", f"✔ Guardado: {titulo}"))
             except Exception as e:

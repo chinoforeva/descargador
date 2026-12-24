@@ -3,8 +3,22 @@
     <style name="Theme.Descargador" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/accent</item>
         <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorSecondaryContainer">#3A2A26</item>
-        <item name="colorOnSecondaryContainer">#FFFFFF</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="colorPrimaryContainer">#4A241B</item>
+        <item name="colorOnPrimaryContainer">#FFDBD1</item>
+        <item name="colorSecondaryContainer">#4A241B</item>
+        <item name="colorOnSecondaryContainer">#FFDBD1</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="colorSurface">@color/bg</item>
+        <item name="colorOnSurface">@color/text</item>
+        <item name="colorOnSurfaceVariant">@color/text_soft</item>
+        <item name="colorSurfaceContainerLowest">@color/bg</item>
+        <item name="colorSurfaceContainerLow">@color/card</item>
+        <item name="colorSurfaceContainer">@color/card</item>
+        <item name="colorSurfaceContainerHigh">@color/card_high</item>
+        <item name="colorSurfaceContainerHighest">@color/card_high</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorOutlineVariant">@color/outline</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
     </style>
 </resources>

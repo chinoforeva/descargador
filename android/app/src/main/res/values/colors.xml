@@ -2,6 +2,13 @@
 <resources>
     <color name="accent">#FF5A36</color>
     <color name="accent_dark">#E0492B</color>
+    <color name="accent_soft">#33FF5A36</color>
     <color name="icon_bg">#16161A</color>
     <color name="log_bg">#1AFFFFFF</color>
+    <color name="bg">#0E0E10</color>
+    <color name="card">#1A1A1E</color>
+    <color name="card_high">#232328</color>
+    <color name="outline">#3A3A42</color>
+    <color name="text">#F2F2F4</color>
+    <color name="text_soft">#A9A9B3</color>
 </resources>

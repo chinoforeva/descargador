@@ -2,14 +2,23 @@
 <resources>
     <string name="app_name">Descargador</string>
     <string name="subtitle">YouTube · X/Twitter · Instagram</string>
-    <string name="hint_urls">Pega aquí uno o varios enlaces</string>
+    <string name="hint_urls">Pega un enlace</string>
+    <string name="helper_urls">Vídeo, publicación o lista de YouTube. Puedes poner varios, uno por línea.</string>
     <string name="paste">Pegar</string>
-    <string name="clear">Limpiar</string>
+    <string name="format">Formato</string>
     <string name="mode_max">Máxima</string>
     <string name="mode_compat">MP4 H.264</string>
     <string name="mode_audio">MP3</string>
+    <string name="hint_max">La mejor calidad disponible, en MP4.</string>
+    <string name="hint_compat">MP4 que se abre en cualquier sitio (Premiere, WhatsApp, TV).</string>
+    <string name="hint_audio">Audio en máxima calidad con portada, artista y álbum.</string>
     <string name="download">Descargar</string>
+    <string name="add_queue">Añadir a la cola</string>
     <string name="cancel">Cancelar</string>
-    <string name="where">Se guarda en la galería, carpeta «Descargador». También puedes usar Compartir → Descargador desde YouTube, X o Instagram.</string>
+    <string name="recent">Recientes</string>
+    <string name="history_empty">Aún no has descargado nada. Lo que bajes aparecerá aquí.</string>
+    <string name="show_log">Detalles técnicos</string>
+    <string name="hide_log">Ocultar detalles</string>
+    <string name="where">Vídeos en la galería (Movies/Descargador) y música en Music/Descargador. También puedes usar Compartir → Descargador.</string>
     <string name="check_updates">Buscar actualizaciones</string>
 </resources>
