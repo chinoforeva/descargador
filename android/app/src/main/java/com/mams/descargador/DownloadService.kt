@@ -152,6 +152,11 @@ class DownloadService : Service() {
             item.album?.let { addOption("--parse-metadata", "%(album|${clean(it)})s:%(meta_album)s") }
             item.track?.let { addOption("--parse-metadata", "%(playlist_index|$it)s:%(meta_track)s") }
 
+            // TikTok da a la vez el vídeo con marca de agua y el limpio: nos quedamos con el limpio
+            val tiktok = item.url.contains("tiktok.com", ignoreCase = true)
+            val videoFormat = if (tiktok)
+                "bv*[format_note!*=watermark]+ba/b[format_note!*=watermark]/bv*+ba/b" else "bv*+ba/b"
+
             when (item.mode) {
                 Modes.AUDIO -> {
                     addOption("-f", "ba/b")
@@ -166,13 +171,13 @@ class DownloadService : Service() {
                     )
                 }
                 Modes.COMPAT -> {
-                    addOption("-f", "bv*+ba/b")
+                    addOption("-f", videoFormat)
                     addOption("-S", "vcodec:h264,res,fps,acodec:aac")
                     addOption("--merge-output-format", "mp4")
                     addOption("--remux-video", "mp4")
                 }
                 else -> { // máxima calidad, siempre en MP4
-                    addOption("-f", "bv*+ba/b")
+                    addOption("-f", videoFormat)
                     addOption("--merge-output-format", "mp4")
                     addOption("--remux-video", "mp4")
                 }

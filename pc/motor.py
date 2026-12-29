@@ -64,7 +64,7 @@ def extraer_urls(texto):
     return urls
 
 
-def opciones(modo, carpeta, navegador=None, on_progreso=None, on_log=None, lista=False):
+def opciones(modo, carpeta, navegador=None, on_progreso=None, on_log=None, lista=False, url=""):
     class Logger:
         def debug(self, msg):
             if not on_log or msg.startswith("[debug]"):
@@ -109,6 +109,9 @@ def opciones(modo, carpeta, navegador=None, on_progreso=None, on_log=None, lista
         "--download-archive", str(Path(carpeta) / ".ya_descargados.txt"),
     ]
     args.append("--yes-playlist" if lista else "--no-playlist")
+    # TikTok da a la vez el vídeo con marca de agua y el limpio: nos quedamos con el limpio
+    fmt = ("bv*[format_note!*=watermark]+ba/b[format_note!*=watermark]/bv*+ba/b"
+           if "tiktok.com" in url.lower() else "bv*+ba/b")
     if lista:  # en listas: álbum = nombre de la lista (si no tiene uno propio) y número de pista
         args += ["--parse-metadata", "%(album,playlist_title)s:%(meta_album)s",
                  "--parse-metadata", "%(playlist_index)s:%(meta_track)s"]
@@ -117,10 +120,10 @@ def opciones(modo, carpeta, navegador=None, on_progreso=None, on_log=None, lista
                  "--ppa", "ThumbnailsConvertor+FFmpeg_o:-c:v mjpeg -qmin 1 -qscale:v 1 "
                           "-vf crop=\"'if(gt(ih,iw),iw,ih)':'if(gt(iw,ih),ih,iw)'\""]
     elif modo == "compat":
-        args += ["-f", "bv*+ba/b", "-S", "vcodec:h264,res,fps,acodec:aac",
+        args += ["-f", fmt, "-S", "vcodec:h264,res,fps,acodec:aac",
                  "--merge-output-format", "mp4", "--remux-video", "mp4"]
     else:  # máxima calidad, siempre en MP4 (sin volver a comprimir)
-        args += ["-f", "bv*+ba/b", "--merge-output-format", "mp4", "--remux-video", "mp4"]
+        args += ["-f", fmt, "--merge-output-format", "mp4", "--remux-video", "mp4"]
     if navegador:
         args += ["--cookies-from-browser", navegador.lower()]
 
@@ -153,7 +156,7 @@ def descargar(url, modo, carpeta, navegador=None, on_progreso=None, on_log=None,
     Path(carpeta).mkdir(parents=True, exist_ok=True)
     if lista is None:
         lista = solo_lista(url)
-    with yt_dlp.YoutubeDL(opciones(modo, carpeta, navegador, on_progreso, on_log, lista)) as ydl:
+    with yt_dlp.YoutubeDL(opciones(modo, carpeta, navegador, on_progreso, on_log, lista, url)) as ydl:
         info = ydl.extract_info(url, download=True)
         return (info or {}).get("title") or url
 

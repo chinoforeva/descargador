@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Descargador</string>
-    <string name="subtitle">YouTube · X/Twitter · Instagram</string>
+    <string name="subtitle">YouTube · TikTok · X · Instagram</string>
     <string name="hint_urls">Pega un enlace</string>
-    <string name="helper_urls">Vídeo, publicación o lista de YouTube. Puedes poner varios, uno por línea.</string>
+    <string name="helper_urls">Vídeo de YouTube, TikTok, X o Instagram, o una lista de YouTube. Puedes poner varios, uno por línea.</string>
     <string name="paste">Pegar</string>
     <string name="format">Formato</string>
     <string name="mode_max">Máxima</string>

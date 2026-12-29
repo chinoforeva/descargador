@@ -61,7 +61,7 @@ class App(ctk.CTk):
         self.btn_app = ctk.CTkButton(self, text="", width=10, fg_color=ACENTO, hover_color=ACENTO_HOVER,
                                      command=self.actualizar_app)
         # se muestra solo cuando hay una versión nueva de la app
-        ctk.CTkLabel(self, text="YouTube · X/Twitter · Instagram — pega uno o varios enlaces",
+        ctk.CTkLabel(self, text="YouTube · TikTok · X · Instagram — pega uno o varios enlaces",
                      text_color=("gray40", "gray65")).grid(row=1, column=0, padx=24, sticky="w")
 
         # Enlaces

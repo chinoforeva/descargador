@@ -1,4 +1,4 @@
-# Descargador: YouTube, X/Twitter e Instagram
+# Descargador: YouTube, TikTok, X/Twitter e Instagram
 
 Dos apps que hacen lo mismo: pegas el enlace y descargan el vídeo en la máxima calidad que ofrezca la web. Las dos usan **yt-dlp**, el motor de código abierto que mejor funciona para esto, y lo actualizan solas cada vez que se abren (las webs cambian a menudo y así no se rompe).
 
